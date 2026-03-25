@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fight for Joy! 🔦</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050510;
+    overflow: hidden;
+  }
+  .app {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    max-height: 780px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 24px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    transform: translateX(60px);
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+  .slide.exit { opacity: 0; transform: translateX(-60px); }
+
+  .slide-0 { background: linear-gradient(160deg, #050510, #0f0a2e, #1a0a4e); }
+  .slide-1 { background: linear-gradient(160deg, #1a1a2e, #16213e, #0f3460); }
+  .slide-2 { background: linear-gradient(160deg, #2d1b69, #3d1a7a, #4a1080); }
+  .slide-3 { background: linear-gradient(160deg, #0f0a2e, #1a0a4e, #2d0a6e); }
+  .slide-4 { background: linear-gradient(160deg, #0a2e1a, #0a4e2d, #0a6e3d); }
+  .slide-5 { background: linear-gradient(160deg, #1a0a00, #2e1a00, #4e2a00); }
+  .slide-6 { background: linear-gradient(160deg, #1a000a, #2e001a, #4e002a); }
+  .slide-7 { background: linear-gradient(160deg, #0a1a2e, #0a2e4e, #0a3e6e); }
+  .slide-8 { background: linear-gradient(160deg, #050510, #0f0a2e, #fbbf24); }
+
+  /* Stars in background */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 90%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide-emoji {
+    font-size: 52px;
+    margin-top: 8px;
+    animation: floatEmoji 3s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 20px rgba(251,191,36,0.6));
+  }
+  @keyframes floatEmoji { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 20px 18px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    flex: 1;
+    margin: 12px 0;
+    overflow-y: auto;
+    position: relative;
+    z-index: 1;
+    color: white;
+  }
+  .card::-webkit-scrollbar { width: 4px; }
+  .card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+  .card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 21px;
+    margin-bottom: 10px;
+    line-height: 1.2;
+    color: #fbbf24;
+    text-shadow: 0 0 20px rgba(251,191,36,0.5);
+  }
+  .card p { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.88); margin-bottom: 9px; }
+
+  .title-big {
+    font-family:'Fredoka One',cursive;
+    font-size:36px;
+    color:white;
+    text-align:center;
+    text-shadow:0 0 30px rgba(251,191,36,0.8), 0 4px 20px rgba(0,0,0,0.5);
+    line-height:1.1;
+    position: relative;
+    z-index: 1;
+  }
+  .title-sub {
+    font-family:'Fredoka One',cursive;
+    font-size: 18px;
+    color: #fbbf24;
+    text-align: center;
+    margin-top: 6px;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 20px rgba(251,191,36,0.6);
+  }
+
+  .hl-gold   { color: #fbbf24; font-weight: 800; }
+  .hl-glow   { color: #fde68a; font-weight: 800; text-shadow: 0 0 10px rgba(251,191,36,0.5); }
+
+  .dark-feeling {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 13px;
+    margin: 7px 0;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.8);
+  }
+  .dark-feeling .df-icon { font-size: 22px; min-width: 28px; }
+
+  .torch-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin: 8px 0;
+  }
+  .torch-num {
+    background: #fbbf24;
+    color: #0f0a2e;
+    border-radius: 50%;
+    width: 28px; height: 28px; min-width: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px;
+  }
+  .torch-text strong { display:block; font-size:13.5px; color:#fde68a; }
+  .torch-text span { font-size:12.5px; color:rgba(255,255,255,0.7); }
+
+  .glow-box {
+    background: rgba(251,191,36,0.1);
+    border: 2px solid rgba(251,191,36,0.3);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: #fde68a;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(251,191,36,0.3);
+  }
+
+  .speech-lumi {
+    background: rgba(251,191,36,0.12);
+    border: 2px solid rgba(251,191,36,0.3);
+    border-radius: 16px 16px 16px 4px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 13.5px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+  .speech-dark {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px 16px 4px 16px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.6);
+    font-style: italic;
+  }
+
+  .joy-pill {
+    display: inline-block;
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    margin: 4px;
+    font-size: 13px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  .final-glow {
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(251,191,36,0.05));
+    border: 2px solid rgba(251,191,36,0.4);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #fde68a;
+    font-weight: 800;
+    text-align: center;
+    text-shadow: 0 0 15px rgba(251,191,36,0.5);
+    line-height: 1.6;
+  }
+
+  .nav-btn {
+    padding: 10px 22px; border-radius: 50px; border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; z-index: 1;
+  }
+  .nav-btn:active { transform: scale(0.95); }
+  .btn-back { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); }
+  .btn-back:disabled { opacity: 0.2; cursor: not-allowed; }
+  .btn-next { background: #fbbf24; color: #0f0a2e; box-shadow: 0 4px 20px rgba(251,191,36,0.4); font-weight: 900; }
+  .btn-next:hover { background: #fde68a; }
+
+  .bottom-nav { width:100%; display:flex; align-items:center; justify-content:space-between; padding:0 4px; margin-top:4px; position:relative; z-index:1; }
+  .dots { display:flex; gap:6px; align-items:center; }
+  .dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.2); transition:all 0.3s; cursor:pointer; }
+  .dot.active { background:#fbbf24; width:20px; border-radius:4px; box-shadow: 0 0 8px rgba(251,191,36,0.6); }
+
+  .read-btn {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 50px;
+    padding: 8px 18px;
+    color: #fde68a;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 13px;
+    cursor: pointer; margin-bottom: 6px;
+    position: relative; z-index: 1;
+    transition: background 0.2s;
+  }
+  .read-btn:hover { background: rgba(251,191,36,0.25); }
+
+  .badge-row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  .badge {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Slide 0: Title -->
+  <div class="slide slide-0 active">
+    <div class="slide-emoji">🔦</div>
+    <div class="title-big">Fight for Joy!</div>
+    <div class="title-sub">The Story of Lumi the Light Keeper</div>
+    <div class="card">
+      <p style="text-align:center; font-size:14.5px; color:rgba(255,255,255,0.85);">In a world where dark feelings sometimes visit — one small warrior carries a torch and knows the secret to finding joy again.</p>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" disabled>← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 1: Meet Lumi -->
+  <div class="slide slide-1">
+    <div class="slide-emoji">⚡</div>
+    <div class="card">
+      <h2>Meet Lumi! ⚡</h2>
+      <p>In a land between the stars and the earth, there lived a small but mighty warrior named <span class="hl-gold">Lumi.</span></p>
+      <p>On Lumi's outfit, written in golden letters, were three words: <span class="hl-glow">FIGHT FOR JOY.</span></p>
+      <p>And in Lumi's hand — always — was a <span class="hl-gold">torch.</span> Not just any torch. This torch had a very special power.</p>
+      <p>Wherever Lumi pointed it, the light did not just brighten a room. It brightened something much harder to reach — the <span class="hl-gold">inside of a person.</span></p>
+      <div class="glow-box">Lumi's job was the most important job in the whole world: helping people find their joy again when the darkness came.</div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 2: The Dark Feelings -->
+  <div class="slide slide-2">
+    <div class="slide-emoji">🌑</div>
+    <div class="card">
+      <h2>The Dark Feelings 🌑</h2>
+      <p>Everyone — every single person — has dark feelings visit them sometimes. They creep in quietly and make everything feel heavier.</p>
+      <div class="dark-feeling"><div class="df-icon">😢</div><div><strong style="color:#fde68a;">Sadness</strong> — a heavy grey cloud that sits on your chest</div></div>
+      <div class="dark-feeling"><div class="df-icon">😟</div><div><strong style="color:#fde68a;">Worry</strong> — a buzzing in your head that will not stop</div></div>
+      <div class="dark-feeling"><div class="df-icon">😤</div><div><strong style="color:#fde68a;">Anger</strong> — a fire that burns and pushes people away</div></div>
+      <div class="dark-feeling"><div class="df-icon">😔</div><div><strong style="color:#fde68a;">Loneliness</strong> — feeling invisible, like nobody sees you</div></div>
+      <div class="dark-feeling"><div class="df-icon">😨</div><div><strong style="color:#fde68a;">Fear</strong> — a shadow that makes things look bigger than they are</div></div>
+      <p style="margin-top:8px; font-size:13px; color:rgba(255,255,255,0.65);">These feelings are not bad. They are not wrong. But they need Lumi's torch.</p>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 3: What the Darkness Says -->
+  <div class="slide slide-3">
+    <div class="slide-emoji">🌫️</div>
+    <div class="card">
+      <h2>What the Darkness Says 🌫️</h2>
+      <p>One day, Lumi met a child sitting alone under a grey cloud. The darkness was whispering things in the child's ear.</p>
+      <div class="speech-dark">"Nothing will get better."</div>
+      <div class="speech-dark">"Nobody cares about you."</div>
+      <div class="speech-dark">"You are not good enough."</div>
+      <div class="speech-dark">"Just give up."</div>
+      <p>The child believed every word. The cloud grew heavier.</p>
+      <p>Then — across the field — the child saw a <span class="hl-gold">small flicker of golden light</span> moving closer. Getting brighter. Getting warmer.</p>
+      <div class="glow-box">Lumi had arrived. And Lumi knew something the darkness did not: darkness cannot survive when light shows up.</div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 4: How Lumi Fights -->
+  <div class="slide slide-4">
+    <div class="slide-emoji">🔦</div>
+    <div class="card">
+      <h2>How Lumi Fights! 🔦</h2>
+      <p>Lumi sat beside the child and raised the torch. But Lumi did not fight the darkness by shouting at it. Lumi fought it with <span class="hl-gold">small acts of light.</span></p>
+      <div class="torch-step">
+        <div class="torch-num">1</div>
+        <div class="torch-text"><strong>Name the darkness</strong><span>"I feel sad. I feel worried." Just naming it shrinks it.</span></div>
+      </div>
+      <div class="torch-step">
+        <div class="torch-num">2</div>
+        <div class="torch-text"><strong>Find one tiny good thing</strong><span>Even on the darkest day — one small spark is always there.</span></div>
+      </div>
+      <div class="torch-step">
+        <div class="torch-num">3</div>
+        <div class="torch-text"><strong>Move your body</strong><span>Walk, jump, dance — movement shakes the darkness loose.</span></div>
+      </div>
+      <div class="torch-step">
+        <div class="torch-num">4</div>
+        <div class="torch-text"><strong>Tell someone you trust</strong><span>Darkness hates being spoken out loud to another person.</span></div>
+      </div>
+      <div class="torch-step">
+        <div class="torch-num">5</div>
+        <div class="torch-text"><strong>Be kind to someone else</strong><span>The fastest way to light your own torch is to light someone else's.</span></div>
+      </div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 5: The Fight -->
+  <div class="slide slide-5">
+    <div class="slide-emoji">⚔️</div>
+    <div class="card">
+      <h2>The Fight Begins! ⚔️</h2>
+      <p>Lumi looked at the child and said:</p>
+      <div class="speech-lumi">"Tell me one thing — just one — that made you smile this week. Even a tiny thing."</div>
+      <p>The child thought for a long time. The darkness pushed back.</p>
+      <div class="speech-dark">"There is nothing. Nothing good happened."</div>
+      <p>But the child kept thinking... and then, very quietly:</p>
+      <div class="speech-lumi" style="border-color:rgba(255,255,255,0.2); color:rgba(255,255,255,0.8);">"My dog licked my face this morning. That made me laugh."</div>
+      <p>And right there — at that exact moment — something happened.</p>
+      <p>The grey cloud <span class="hl-gold">flickered.</span> Just a little. Just for a second. But it flickered.</p>
+      <div class="glow-box">That tiny memory — a dog licking a face — was the first spark. And sparks grow into flames.</div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 6: Joy Returns -->
+  <div class="slide slide-6">
+    <div class="slide-emoji">🌅</div>
+    <div class="card">
+      <h2>Joy Returns! 🌅</h2>
+      <p>Lumi smiled and raised the torch higher. Its warm golden light spread wider and wider.</p>
+      <p>The child and Lumi named the dark feelings out loud — one by one. Each name made the cloud a little thinner.</p>
+      <p>Then they went for a walk. Then the child told Lumi everything — all the worries, all the sadness. And Lumi listened without interrupting once.</p>
+      <p>By the time they got back, the grey cloud was almost gone.</p>
+      <p>In its place — not a blinding flash, but something quieter and more lasting — was <span class="hl-glow">a warm golden glow.</span></p>
+      <div class="glow-box">Joy is not always a big explosion of happiness. Sometimes joy is just the warm feeling that says: I am okay. I am loved. Things will be alright.</div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 7: Your Torch -->
+  <div class="slide slide-7">
+    <div class="slide-emoji">✨</div>
+    <div class="card">
+      <h2>Your Torch! ✨</h2>
+      <p>Before Lumi left, the child asked:</p>
+      <div class="speech-lumi" style="color:rgba(255,255,255,0.85); border-color:rgba(255,255,255,0.2);">"But what happens when you are not here? What do I do when the darkness comes back?"</div>
+      <p>Lumi smiled and held out the torch. The child reached for it — and as their fingers touched the handle, something amazing happened.</p>
+      <p>The torch did not move from Lumi's hand. Instead — a second flame appeared. In the child's chest. Warm. Golden. Steady.</p>
+      <div class="speech-lumi">"You had it all along. I just helped you find it. The torch is yours now. It always was."</div>
+      <div class="glow-box">You carry your own torch. When the darkness comes — and it will sometimes — you know what to do. Name it. Find one spark. Move. Talk. Be kind. Fight for joy.</div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Slide 8: Champion -->
+  <div class="slide slide-8">
+    <div class="slide-emoji">🏆</div>
+    <div class="card" style="background:rgba(251,191,36,0.08); border-color:rgba(251,191,36,0.3);">
+      <h2 style="text-align:center; font-size:20px;">You Are a Light Keeper! 🔦</h2>
+      <p style="text-align:center; color:rgba(255,255,255,0.8); font-size:13.5px; margin-bottom:12px;">Like Lumi, you carry a torch. Here is how you Fight for Joy:</p>
+      <p>🌑 <strong class="hl-glow">Dark feelings are normal</strong> — sadness, worry, anger, fear. Name them.</p>
+      <p>🔦 <strong class="hl-glow">Find one tiny spark</strong> — even the smallest good thing counts.</p>
+      <p>🏃 <strong class="hl-glow">Move your body</strong> — shake the darkness loose.</p>
+      <p>💬 <strong class="hl-glow">Tell someone</strong> — darkness hates being spoken out loud.</p>
+      <p>💛 <strong class="hl-glow">Be kind</strong> — lighting someone else lights you too.</p>
+      <div class="final-glow">
+        FIGHT FOR JOY.<br>
+        <span style="font-size:12px; font-weight:700; opacity:0.8;">The torch is yours. It always was.</span>
+      </div>
+    </div>
+    <button class="read-btn">🔊 Read to me!</button>
+    <div class="bottom-nav">
+      <button class="nav-btn btn-back" onclick="prevSlide()">← Back</button>
+      <div class="dots"></div>
+      <button class="nav-btn btn-next" onclick="restartStory()">Start Again ↺</button>
+    </div>
+  </div>
+
+</div>
+<script>
+  let currentSlide = 0;
+  const totalSlides = 9;
+
+  function updateDots() {
+    document.querySelectorAll('.dots').forEach(dc => {
+      dc.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === currentSlide ? ' active' : '');
+        d.onclick = () => goToSlide(i);
+        dc.appendChild(d);
+      }
+    });
+  }
+  function goToSlide(index) {
+    document.querySelectorAll('.slide')[currentSlide].classList.remove('active');
+    currentSlide = index;
+    document.querySelectorAll('.slide')[currentSlide].classList.add('active');
+    updateDots();
+  }
+  function nextSlide() {
+    if (currentSlide < totalSlides - 1) {
+      const slides = document.querySelectorAll('.slide');
+      slides[currentSlide].classList.add('exit');
+      slides[currentSlide].classList.remove('active');
+      currentSlide++;
+      slides[currentSlide].classList.add('active');
+      setTimeout(() => document.querySelectorAll('.slide').forEach(s => s.classList.remove('exit')), 400);
+      updateDots();
+    }
+  }
+  function prevSlide() {
+    if (currentSlide > 0) {
+      document.querySelectorAll('.slide')[currentSlide].classList.remove('active');
+      currentSlide--;
+      document.querySelectorAll('.slide')[currentSlide].classList.add('active');
+      updateDots();
+    }
+  }
+  function restartStory() {
+    document.querySelectorAll('.slide')[currentSlide].classList.remove('active');
+    currentSlide = 0;
+    document.querySelectorAll('.slide')[0].classList.add('active');
+    updateDots();
+  }
+  function cleanForSpeech(text) {
+    text = text
+      .replace(/\u2018|\u2019/g, "'")
+      .replace(/\u201C|\u201D/g, '"')
+      .replace(/\u2013|\u2014/g, ', ')
+      .replace(/\u2026/g, '...')
+      .replace(/[\uFE00-\uFE0F]/g, '')
+      .replace(/[\u{1F000}-\u{1FFFF}]/gu, '')
+      .replace(/[\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[\u{1F900}-\u{1F9FF}]/gu, '')
+      .replace(/[\u{2300}-\u{23FF}]/gu, '')
+      .replace(/[\u{2B00}-\u{2BFF}]/gu, '')
+      .replace(/[\u{E0000}-\u{E007F}]/gu, '')
+      .replace(/[^\x00-\x7F\u00C0-\u024F]/g, '')
+      .replace(/\bIT\b/g, 'it')
+      .replace(/([^.!?])\n/g, '$1. ')
+      .replace(/([.!?])\n/g, '$1 ')
+      .replace(/\n/g, '. ')
+      .replace(/\.{2,}/g, '.')
+      .replace(/\s+\.\s+/g, '. ')
+      .replace(/^\.\s*/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return text;
+  }
+  document.querySelectorAll('.read-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.slide').querySelector('.card');
+      const text = cleanForSpeech(card.innerText);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.9; u.pitch = 1.1;
+        window.speechSynthesis.speak(u);
+      }
+    });
+  });
+  updateDots();
+</script>
+</body>
+</html>
